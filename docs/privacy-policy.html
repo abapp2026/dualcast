@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy - DualCast</title>
+<style>
+:root{--bg:#fff;--fg:#17181c;--muted:#5b606b;--line:#dcdfe5;--accent:#2f6fe4;--card:#f6f7f9}
+@media (prefers-color-scheme:dark){:root{--bg:#0e0f12;--fg:#ecedef;--muted:#9aa0ab;--line:#2a2c32;--accent:#6ea0ff;--card:#17181c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:28px;margin:0 0 4px}
+h2{font-size:20px;margin:32px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
+p,li{color:var(--fg)}
+.meta{color:var(--muted);font-size:14px;margin:0 0 20px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0}
+a{color:var(--accent)}
+ul{padding-inline-start:22px}
+.lang{display:flex;gap:12px;margin:12px 0 28px;font-size:14px}
+section[dir=rtl]{margin-top:56px;padding-top:24px;border-top:3px solid var(--line)}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:90%}
+</style>
+</head>
+<body>
+<main>
+<div class="lang"><a href="#en">English</a><a href="#he">עברית</a></div>
+<section id="en" lang="en" dir="ltr">
+
+<h1>DualCast - Privacy Policy</h1>
+<p class="meta">Developer: abApp &middot; Last updated: December 16, 2026 &middot; App version 1.2.5 (package <code>com.abapp.dualcast</code>)</p>
+
+<p>DualCast lets several Android phones and tablets in the same room act as one big screen: one device shares its screen (or one app) and the picture is shown, or split, across the devices you choose. This policy explains what the app does with information. The short version: <strong>DualCast has no servers, no accounts, no ads and no analytics. Nothing is sent to the developer or to any third party.</strong></p>
+
+<h2>1. What DualCast processes</h2>
+<ul>
+<li><strong>The picture of the screen or app you choose to share.</strong> Android asks you for permission each time you start casting. The picture is encoded on your device and sent live to the devices you selected.</li>
+<li><strong>Sound</strong>, only if the "Sound" switch is on. DualCast captures the audio that the shared app plays (media, game and similar audio). It does <strong>not</strong> record the microphone. The Android audio permission is required by the system for this feature.</li>
+<li><strong>Device information used to find each other on the local network:</strong> the device model name, its local IP address and port, and its screen size and density. This is advertised over the local network (mDNS / NSD) while the app is open, so your other devices can find it.</li>
+<li><strong>Control messages between the devices</strong>, for example which part of the picture each screen shows, rotation, zoom, sync delay, screen size, and the brightness and colour tuning you chose.</li>
+</ul>
+
+<h2>2. Where the information goes</h2>
+<p>Only directly from one of your devices to other devices on the <strong>same local network</strong> (Wi-Fi or hotspot), over TCP port 7777. It does not pass through the internet or through any server of ours. The picture and the sound are streamed live and are <strong>not recorded or saved</strong> by DualCast on any device.</p>
+<div class="note"><strong>The stream is not encrypted.</strong> Use DualCast on a network you trust (your own Wi-Fi or hotspot). On an open or shared network, other people on that network may be able to see the stream, or to connect to a phone that has DualCast open. Content from a device on your network is shown on a phone that is open in DualCast, so avoid public networks.</div>
+
+<h2>3. What DualCast does not do</h2>
+<ul>
+<li>It does not collect your name, e-mail, phone number, contacts, location, photos, files or advertising ID.</li>
+<li>It does not use analytics, crash-reporting, advertising or any other third-party SDK. The only library in the app is Android's own AndroidX Core.</li>
+<li>It does not create accounts and does not sell or share data.</li>
+</ul>
+
+<h2>4. Information stored on your device</h2>
+<p>DualCast keeps a few settings in the app's private storage: the arrangement of your screens, Fit / Fill, rotation, resolution, sync delay, the Sound and Auto-join switches, the brightness and colour tuning you set for each of your devices (kept under the device's name), and where you left the floating control. They never leave the device. App backup is disabled. You can delete them at any time by clearing the app's data or uninstalling it.</p>
+
+<h2>5. Permissions and why</h2>
+<ul>
+<li><strong>Screen capture</strong> (asked by Android each time): to share the screen or app you pick.</li>
+<li><strong>Audio (RECORD_AUDIO)</strong>: to capture the sound of the shared app when "Sound" is on.</li>
+<li><strong>Display over other apps</strong>: for this phone's own part of the picture and for the floating control while casting.</li>
+<li><strong>Notifications and foreground service</strong>: a visible notification while casting, as Android requires.</li>
+<li><strong>Network, Wi-Fi state, Internet and wake lock</strong>: to find the devices, to stream over the local network, and to keep the Wi-Fi connection awake while casting. DualCast does not connect to internet sites.</li>
+</ul>
+
+<h2>6. Content of others and protected content</h2>
+<p>You decide what to share. Please share only content you are allowed to share, and tell people nearby if their devices will show your screen. Some apps block screen capture of protected content; those parts may appear black.</p>
+
+<h2>7. Children</h2>
+<p>DualCast is a general utility and is not directed at children. It does not knowingly collect information from anyone, including children.</p>
+
+<h2>8. Changes to this policy</h2>
+<p>If the app starts handling information differently, this page will be updated and the date above will change.</p>
+
+<h2>9. Contact</h2>
+<p>Questions: <a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a></p>
+
+</section>
+<section id="he" lang="he" dir="rtl">
+
+<h1>DualCast - מדיניות פרטיות</h1>
+<p class="meta">מפתח: abApp &middot; עודכן לאחרונה: 16 בדצמבר 2026 &middot; גרסת אפליקציה 1.2.5 (חבילה <code>com.abapp.dualcast</code>)</p>
+
+<p>DualCast מאפשרת לכמה טלפונים וטאבלטים באותו חדר לעבוד כמסך גדול אחד: מכשיר אחד משתף את המסך שלו (או אפליקציה אחת), והתמונה מוצגת, או מתפצלת, בין המכשירים שבחרתם. המסמך הזה מסביר מה האפליקציה עושה עם מידע. בקצרה: <strong>ל-DualCast אין שרתים, אין חשבונות, אין פרסומות ואין אנליטיקה. שום דבר לא נשלח למפתח או לצד שלישי.</strong></p>
+
+<h2>1. מה DualCast מעבדת</h2>
+<ul>
+<li><strong>התמונה של המסך או האפליקציה שבחרתם לשתף.</strong> אנדרואיד מבקשת מכם אישור בכל פעם שמתחילים שידור. התמונה מקודדת במכשיר ונשלחת בשידור חי למכשירים שבחרתם.</li>
+<li><strong>שמע</strong>, רק אם המתג Sound דלוק. DualCast לוכדת את השמע שהאפליקציה המשותפת מנגנת (מדיה, משחק ודומיהם). היא <strong>לא</strong> מקליטה את המיקרופון. הרשאת האודיו של אנדרואיד נדרשת על ידי המערכת עבור היכולת הזו.</li>
+<li><strong>מידע על המכשיר לצורך איתור הדדי ברשת המקומית:</strong> שם דגם המכשיר, כתובת ה-IP המקומית והפורט שלו, וגודל וצפיפות המסך. המידע מפורסם ברשת המקומית (mDNS / NSD) כל עוד האפליקציה פתוחה, כדי שהמכשירים האחרים שלכם ימצאו אותו.</li>
+<li><strong>הודעות בקרה בין המכשירים</strong>, למשל איזה חלק מהתמונה כל מסך מציג, סיבוב, זום, השהיית הסנכרון, גודל המסך, וכיוונון הבהירות והצבע שבחרתם.</li>
+</ul>
+
+<h2>2. לאן המידע הולך</h2>
+<p>רק ישירות ממכשיר שלכם למכשירים אחרים ב<strong>אותה רשת מקומית</strong> (Wi-Fi או נקודה חמה), דרך פורט TCP 7777. המידע לא עובר דרך האינטרנט ולא דרך שרת שלנו. התמונה והשמע משודרים בשידור חי ו<strong>לא מוקלטים ולא נשמרים</strong> על ידי DualCast באף מכשיר.</p>
+<div class="note"><strong>השידור אינו מוצפן.</strong> השתמשו ב-DualCast ברשת שאתם סומכים עליה (ה-Wi-Fi או הנקודה החמה שלכם). ברשת פתוחה או משותפת, אחרים ברשת עלולים לראות את השידור, או להתחבר לטלפון ש-DualCast פתוחה בו. תוכן ממכשיר ברשת שלכם מוצג בטלפון שפתוח ב-DualCast, ולכן כדאי להימנע מרשתות ציבוריות.</div>
+
+<h2>3. מה DualCast לא עושה</h2>
+<ul>
+<li>היא לא אוספת שם, דואר אלקטרוני, מספר טלפון, אנשי קשר, מיקום, תמונות, קבצים או מזהה פרסום.</li>
+<li>היא לא משתמשת באנליטיקה, בדיווח קריסות, בפרסום או בכל ערכת פיתוח (SDK) של צד שלישי. הספרייה היחידה באפליקציה היא AndroidX Core של אנדרואיד עצמה.</li>
+<li>היא לא יוצרת חשבונות ולא מוכרת או משתפת מידע.</li>
+</ul>
+
+<h2>4. מידע ששמור במכשיר</h2>
+<p>DualCast שומרת כמה הגדרות באחסון הפרטי של האפליקציה: סידור המסכים, Fit / Fill, סיבוב, רזולוציה, השהיית סנכרון, המתגים Sound ו-Auto-join, כיוונון הבהירות והצבע שקבעתם לכל אחד מהמכשירים שלכם (נשמר לפי שם המכשיר), והמקום שבו השארתם את הבקר הצף. הן אף פעם לא יוצאות מהמכשיר. גיבוי האפליקציה כבוי. אפשר למחוק אותן בכל עת על ידי ניקוי נתוני האפליקציה או הסרתה.</p>
+
+<h2>5. הרשאות ולמה</h2>
+<ul>
+<li><strong>לכידת מסך</strong> (אנדרואיד שואלת בכל פעם): כדי לשתף את המסך או האפליקציה שבחרתם.</li>
+<li><strong>שמע (RECORD_AUDIO)</strong>: כדי ללכוד את השמע של האפליקציה המשותפת כש-Sound דלוק.</li>
+<li><strong>הצגה מעל אפליקציות אחרות</strong>: לחלק של הטלפון הזה בתמונה ולבקר הצף בזמן שידור.</li>
+<li><strong>התראות ושירות קדמי</strong>: התראה גלויה בזמן שידור, כפי שאנדרואיד דורשת.</li>
+<li><strong>רשת, מצב Wi-Fi, אינטרנט ונעילת הערה (wake lock)</strong>: כדי למצוא את המכשירים, לשדר ברשת המקומית ולהשאיר את חיבור ה-Wi-Fi ער בזמן שידור. DualCast לא מתחברת לאתרי אינטרנט.</li>
+</ul>
+
+<h2>6. תוכן של אחרים ותוכן מוגן</h2>
+<p>אתם מחליטים מה לשתף. שתפו רק תוכן שמותר לכם לשתף, והודיעו לאנשים בסביבה אם המכשירים שלהם יציגו את המסך שלכם. חלק מהאפליקציות חוסמות לכידת מסך של תוכן מוגן, וחלקים כאלה עשויים להופיע שחורים.</p>
+
+<h2>7. ילדים</h2>
+<p>DualCast היא כלי כללי ואינה מיועדת לילדים. היא אינה אוספת ביודעין מידע מאף אחד, כולל ילדים.</p>
+
+<h2>8. שינויים במדיניות</h2>
+<p>אם האפליקציה תתחיל לטפל במידע אחרת, הדף הזה יעודכן והתאריך למעלה ישתנה.</p>
+
+<h2>9. יצירת קשר</h2>
+<p>שאלות: <a href="mailto:YOUR-EMAIL@example.com">YOUR-EMAIL@example.com</a></p>
+
+</section>
+</main>
+</body>
+</html>
