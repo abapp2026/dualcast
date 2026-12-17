@@ -5,30 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy - DualCast</title>
 <style>
-:root{--bg:#fff;--fg:#17181c;--muted:#5b606b;--line:#dcdfe5;--accent:#2f6fe4;--card:#f6f7f9}
-@media (prefers-color-scheme:dark){:root{--bg:#0e0f12;--fg:#ecedef;--muted:#9aa0ab;--line:#2a2c32;--accent:#6ea0ff;--card:#17181c}}
+:root{
+ --bg:#0E0F12;--surface:#17181C;--raised:#1F2126;--line:#2A2C32;
+ --text:#ECEDEF;--muted:#8B8F99;--accent:#4F8CFF;--accent-dim:#1A2B4D;
+ --green:#3DD68C; color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
-h1{font-size:28px;margin:0 0 4px}
-h2{font-size:20px;margin:32px 0 8px;padding-top:8px;border-top:1px solid var(--line)}
-p,li{color:var(--fg)}
-.meta{color:var(--muted);font-size:14px;margin:0 0 20px}
-.note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:16px 0}
-a{color:var(--accent)}
-ul{padding-inline-start:22px}
-.lang{display:flex;gap:12px;margin:12px 0 28px;font-size:14px}
-section[dir=rtl]{margin-top:56px;padding-top:24px;border-top:3px solid var(--line)}
-code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:90%}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);
+ font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+ background-image:radial-gradient(ellipse at 50% -180px,rgba(79,140,255,.13),transparent 62%)}
+main{width:min(100% - 36px,820px);margin:0 auto;padding:28px 0 72px}
+.brand{display:flex;align-items:center;gap:12px;margin:0 0 34px}
+.brand-mark{width:42px;height:42px;border:1px solid #31599a;border-radius:13px;background:var(--accent-dim);
+ display:grid;place-items:center;color:#fff;font-size:19px;font-weight:800;letter-spacing:-1px}
+.brand-name{font-size:18px;font-weight:750;letter-spacing:-.5px}
+.brand-name span{color:var(--accent)}
+.brand-sub{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:1.7px;text-transform:uppercase;margin-top:-2px}
+.lang{display:flex;gap:8px;margin:0 0 22px;padding:5px;width:max-content;background:var(--surface);
+ border:1px solid var(--line);border-radius:13px}
+.lang a{display:block;padding:7px 14px;border-radius:9px;color:var(--muted);text-decoration:none;font-size:13px;font-weight:650}
+.lang a:hover,.lang a:focus{background:var(--accent-dim);color:#fff;outline:none}
+section{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,42px);
+ box-shadow:0 18px 55px rgba(0,0,0,.16)}
+section[dir=rtl]{margin-top:30px}
+h1{font-size:clamp(27px,5vw,38px);line-height:1.2;letter-spacing:-1.1px;margin:0 0 10px;font-weight:780}
+.meta{color:var(--muted);font-size:13px;margin:0 0 26px;line-height:1.7}
+p,li{color:#D5D8DE}
+section>p:not(.meta){margin:0 0 18px}
+h2{font-size:18px;line-height:1.35;margin:34px 0 12px;padding:0 0 0 13px;
+ border:0;border-left:3px solid var(--accent);font-weight:720;letter-spacing:-.2px}
+[dir=rtl] h2{padding:0 13px 0 0;border-left:0;border-right:3px solid var(--accent)}
+ul{padding-inline-start:22px;margin:10px 0 20px}
+li{padding-inline-start:4px;margin:8px 0}
+li::marker{color:var(--accent)}
+a{color:#82ADFF;text-underline-offset:3px}
+a:hover{color:#B5D0FF}
+.note{background:var(--accent-dim);border:1px solid #294879;border-radius:14px;padding:15px 18px;margin:18px 0;color:#E3ECFF}
+.note strong{color:#fff}
+code{background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:88%;color:#B9D1FF}
+section:after{content:"DUALCAST  ·  ABAPP";display:block;margin-top:42px;padding-top:16px;border-top:1px solid var(--line);
+ color:#69717F;font-size:10px;font-weight:700;letter-spacing:2px}
+@media(max-width:560px){
+ main{width:min(100% - 22px,820px);padding-top:18px}
+ .brand{margin-bottom:24px}
+ section{border-radius:17px;padding:23px 19px}
+ h2{margin-top:28px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <main>
+<div class="brand">
+ <div class="brand-mark" aria-hidden="true">D</div>
+ <div><div class="brand-name">Dual<span>Cast</span></div><span class="brand-sub">by abApp</span></div>
+</div>
 <div class="lang"><a href="#en">English</a><a href="#he">עברית</a></div>
 <section id="en" lang="en" dir="ltr">
 
 <h1>DualCast - Privacy Policy</h1>
-<p class="meta">Developer: abApp &middot; Last updated: December 14, 2026 &middot; App version 1.2.4-A (package <code>com.abapp.dualcast</code>)</p>
+<p class="meta">Developer: abApp &middot; Last updated: December 16, 2026 &middot; App version 1.2.5 (package <code>com.abapp.dualcast</code>)</p>
 
 <p>DualCast lets several Android phones and tablets in the same room act as one big screen: one device shares its screen (or one app) and the picture is shown, or split, across the devices you choose. This policy explains what the app does with information. The short version: <strong>DualCast has no servers, no accounts, no ads and no analytics. Nothing is sent to the developer or to any third party.</strong></p>
 
@@ -37,7 +74,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 <li><strong>The picture of the screen or app you choose to share.</strong> Android asks you for permission each time you start casting. The picture is encoded on your device and sent live to the devices you selected.</li>
 <li><strong>Sound</strong>, only if the "Sound" switch is on. DualCast captures the audio that the shared app plays (media, game and similar audio). It does <strong>not</strong> record the microphone. The Android audio permission is required by the system for this feature.</li>
 <li><strong>Device information used to find each other on the local network:</strong> the device model name, its local IP address and port, and its screen size and density. This is advertised over the local network (mDNS / NSD) while the app is open, so your other devices can find it.</li>
-<li><strong>Control messages between the devices</strong>, for example which part of the picture each screen shows, rotation, zoom, sync delay and screen size.</li>
+<li><strong>Control messages between the devices</strong>, for example which part of the picture each screen shows, rotation, zoom, sync delay, screen size, and the brightness and colour tuning you chose.</li>
 </ul>
 
 <h2>2. Where the information goes</h2>
@@ -52,7 +89,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 </ul>
 
 <h2>4. Information stored on your device</h2>
-<p>DualCast keeps a few settings in the app's private storage: the arrangement of your screens, Fit / Fill, rotation, resolution, sync delay, the Sound and Auto-join switches, and where you left the floating control. They never leave the device. App backup is disabled. You can delete them at any time by clearing the app's data or uninstalling it.</p>
+<p>DualCast keeps a few settings in the app's private storage: the arrangement of your screens, Fit / Fill, rotation, resolution, sync delay, the Sound and Auto-join switches, the brightness and colour tuning you set for each of your devices (kept under the device's name), and where you left the floating control. They never leave the device. App backup is disabled. You can delete them at any time by clearing the app's data or uninstalling it.</p>
 
 <h2>5. Permissions and why</h2>
 <ul>
@@ -79,7 +116,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 <section id="he" lang="he" dir="rtl">
 
 <h1>DualCast - מדיניות פרטיות</h1>
-<p class="meta">מפתח: abApp &middot; עודכן לאחרונה: 14 בדצמבר 2026 &middot; גרסת אפליקציה 1.2.4-A (חבילה <code>com.abapp.dualcast</code>)</p>
+<p class="meta">מפתח: abApp &middot; עודכן לאחרונה: 16 בדצמבר 2026 &middot; גרסת אפליקציה 1.2.5 (חבילה <code>com.abapp.dualcast</code>)</p>
 
 <p>DualCast מאפשרת לכמה טלפונים וטאבלטים באותו חדר לעבוד כמסך גדול אחד: מכשיר אחד משתף את המסך שלו (או אפליקציה אחת), והתמונה מוצגת, או מתפצלת, בין המכשירים שבחרתם. המסמך הזה מסביר מה האפליקציה עושה עם מידע. בקצרה: <strong>ל-DualCast אין שרתים, אין חשבונות, אין פרסומות ואין אנליטיקה. שום דבר לא נשלח למפתח או לצד שלישי.</strong></p>
 
@@ -88,7 +125,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 <li><strong>התמונה של המסך או האפליקציה שבחרתם לשתף.</strong> אנדרואיד מבקשת מכם אישור בכל פעם שמתחילים שידור. התמונה מקודדת במכשיר ונשלחת בשידור חי למכשירים שבחרתם.</li>
 <li><strong>שמע</strong>, רק אם המתג Sound דלוק. DualCast לוכדת את השמע שהאפליקציה המשותפת מנגנת (מדיה, משחק ודומיהם). היא <strong>לא</strong> מקליטה את המיקרופון. הרשאת האודיו של אנדרואיד נדרשת על ידי המערכת עבור היכולת הזו.</li>
 <li><strong>מידע על המכשיר לצורך איתור הדדי ברשת המקומית:</strong> שם דגם המכשיר, כתובת ה-IP המקומית והפורט שלו, וגודל וצפיפות המסך. המידע מפורסם ברשת המקומית (mDNS / NSD) כל עוד האפליקציה פתוחה, כדי שהמכשירים האחרים שלכם ימצאו אותו.</li>
-<li><strong>הודעות בקרה בין המכשירים</strong>, למשל איזה חלק מהתמונה כל מסך מציג, סיבוב, זום, השהיית הסנכרון וגודל המסך.</li>
+<li><strong>הודעות בקרה בין המכשירים</strong>, למשל איזה חלק מהתמונה כל מסך מציג, סיבוב, זום, השהיית הסנכרון, גודל המסך, וכיוונון הבהירות והצבע שבחרתם.</li>
 </ul>
 
 <h2>2. לאן המידע הולך</h2>
@@ -103,7 +140,7 @@ code{background:var(--card);border:1px solid var(--line);border-radius:6px;paddi
 </ul>
 
 <h2>4. מידע ששמור במכשיר</h2>
-<p>DualCast שומרת כמה הגדרות באחסון הפרטי של האפליקציה: סידור המסכים, Fit / Fill, סיבוב, רזולוציה, השהיית סנכרון, המתגים Sound ו-Auto-join, והמקום שבו השארתם את הבקר הצף. הן אף פעם לא יוצאות מהמכשיר. גיבוי האפליקציה כבוי. אפשר למחוק אותן בכל עת על ידי ניקוי נתוני האפליקציה או הסרתה.</p>
+<p>DualCast שומרת כמה הגדרות באחסון הפרטי של האפליקציה: סידור המסכים, Fit / Fill, סיבוב, רזולוציה, השהיית סנכרון, המתגים Sound ו-Auto-join, כיוונון הבהירות והצבע שקבעתם לכל אחד מהמכשירים שלכם (נשמר לפי שם המכשיר), והמקום שבו השארתם את הבקר הצף. הן אף פעם לא יוצאות מהמכשיר. גיבוי האפליקציה כבוי. אפשר למחוק אותן בכל עת על ידי ניקוי נתוני האפליקציה או הסרתה.</p>
 
 <h2>5. הרשאות ולמה</h2>
 <ul>
