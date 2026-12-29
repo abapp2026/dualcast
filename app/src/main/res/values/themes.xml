@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the same dark colour as the app itself, so nothing white flashes while the app opens -->
+    <color name="dualcast_bg">#0E0F12</color>
+
+    <style name="Theme.DualCast" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/dualcast_bg</item>
+    </style>
+</resources>

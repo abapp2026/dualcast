@@ -13,9 +13,10 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/dualcasticon"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="DualCast"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.DualCast">
 
         <activity
             android:name=".MainActivity"

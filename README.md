@@ -1,4 +1,4 @@
-# DualCast v1.2.5
+# DualCast v1.4.0  (v1.2.5)
 
 ## עברית
 
@@ -9,7 +9,9 @@ DualCast הופכת כמה טלפונים וטאבלטים באותה רשת מ�
 1. פותחים את DualCast בכל המכשירים, באותה רשת. המכשירים מתגלים לבד.
 2. בטלפון המשדר בוחרים Mirror או Split, מסדרים את המסכים בלוח הבקרה, בוחרים את המכשירים ולוחצים על Cast.
 3. כדי שכל המסכים ייראו אותו דבר, לוחצים על **Brightness & color**: בהירות אחידה לכולם, וכיול בהירות, ניגודיות, צבע וחום לכל מסך.
-4. בטלפון המשדר, כשהוא חלק מהקיר, מופיע סרגל צף: הכפתור 1/3 · Peek להצצה באפליקציה שמתחת, **Fit/Fill**, סיבוב ↻, רזולוציה, **Rot** (נעילת סיבוב של המשדר בלבד) ו-**Sync**. בכותרת יש כפתור בית שפותח את DualCast, ו-✕ אדום שעוצר את השידור.
+4. בטלפון המשדר, כשהוא חלק מהקיר, מופיע סרגל צף: הכפתור 1/3 · Peek להצצה באפליקציה שמתחת, **Fit/Fill**, סיבוב ↻, רזולוציה, **Rot** (נעילת סיבוב של המשדר בלבד), **Sync** ו-**Change places**. בכותרת יש כפתור בית שפותח את DualCast, ו-✕ אדום שעוצר את השידור (אחרי שאלת אישור).
+5. **Change places** פותח חלון עם כל המסכים (גם הטלפון המשדר). לוחצים על מסך ואז על המקום החדש שלו, או על מסך אחר כדי להחליף, ואפשר גם לסובב אותו. בלוח הבקרה אפשר לגרור טלפון למעלה, לאמצע או למטה בשורה שלו, כדי ליישר אותו לפי המכשיר שלידו.
+6. נגיעה קצרה בתמונה בטלפון המשדר מעבירה להצצה באפליקציה, ו-3 שניות בלי שום נגיעה מחזירות את התמונה.
 
 ### דרישות
 - Android 8.0 ומעלה (minSdk 26). שיתוף אפליקציה אחת, ותמונה מפוצלת שכוללת גם את הטלפון המשדר, דורשים Android 14+ בטלפון המשדר. בטלפון עם Android 13 ומטה הוא משדר בלבד.
@@ -21,6 +23,20 @@ DualCast הופכת כמה טלפונים וטאבלטים באותה רשת מ�
 - [תנאי שימוש](docs/terms-of-use.html)
 
 הדפים נמצאים בתיקייה `docs`, והם מנוסחים בעברית ובאנגלית. כדי שהקישורים בתחתית המסך הראשי יעבדו, מפרסמים אותם (למשל ב-GitHub Pages) ומעדכנים את `PRIVACY_URL` ו-`TERMS_URL` ב-`MainActivity.kt`. בשני הדפים צריך להחליף את `YOUR-EMAIL@example.com` בכתובת אמיתית.
+
+### Changelog – v1.3.2 (שינוי מיקום וסיבוב בזמן שידור, גובה בשורה, הצצה חכמה, אייקון ומסך פתיחה, שם המכשיר)
+- **כפתור חדש בסרגל הצף של המשדר: Change places.** פותח חלון עם כל המסכים של השידור, כולל הטלפון המשדר. כל מסך מצויר כטלפון קטן עם מספר, שם וחץ שמראה לאן "למעלה". לוחצים על מסך ואז על מקום פנוי כדי להזיז אותו, או על מסך אחר כדי להחליף, וכפתור **Turn** מסובב אותו רבע סיבוב. השינוי נכנס מיד לשידור החי, ולוח הבקרה מתעדכן בו.
+- **גובה בתוך השורה:** בעורך שבלוח הבקרה גוררים טלפון ומשחררים אותו למעלה, באמצע או למטה בשורה שלו, כדי להצמיד אותו לקצה העליון או התחתון של המכשיר שלידו. ההצמדה נשמרת לפי מכשיר, נכנסת לחישוב הקיר האמיתי, ו-Auto מאפס אותה.
+- **הצצה חכמה (Peek / Show):** נגיעה קצרה בתמונה בטלפון המשדר מעבירה להצצה באפליקציה, וכל נגיעה בזמן ההצצה מאפסת ספירה של 3 שניות. בלי נגיעה 3 שניות התמונה חוזרת. הזיהוי מתבצע בחלון שקוף בגודל פיקסל אחד, והוא יודע רק שהייתה נגיעה, לא איפה ולא מה. הכפתור Peek / Show בסרגל עדיין מחליף מיד.
+- **✕ בסרגל הצף שואל קודם:** "Stop casting?" עם Keep casting / Stop.
+- **המקלטים:** כפתור הסיבוב ↻ הוסר מהסרגל הצף של המכשירים שלא משדרים (הסיבוב בצביטה בשתי אצבעות נשאר).
+- **שם המכשיר במקום IP:** כתובת ה-IP כבר לא מוצגת. במסך הראשי מופיע השם שנתתם למכשיר בהגדרות (למשל "המכשיר של דני"), ואם אין שם, הדגם. השם הזה נשלח גם למכשירים האחרים וגם מופיע בחלון "Where is this screen?" ובחלון Change places.
+- **סטטוס:** כשאין רשת מקומית (Wi-Fi, נקודה חמה או Ethernet) מופיע **Not ready** בעיגול אדום ו-no Wi-Fi. נתונים סלולריים לא נחשבים כרשת.
+- **תיקון:** מכשיר שהוצא מהבחירה לפני שידור יכול להצטרף אחר כך. הוא מצטרף אוטומטית כשהוא סוגר את DualCast ופותח שוב (או חוזר לרשת), ותמיד אפשר ללחוץ עליו ב-Join במסך הראשי.
+- **אייקון חדש:** אייקון אדפטיבי (רקע כחול כהה והלוגו בלי מסגרת), אייקונים לגרסאות ישנות, והלוגו בכותרת האפליקציה בלי פינות שחורות.
+- **מסך פתיחה:** רקע כהה עם הלוגו בלבד (Android 12+), ורקע חלון כהה בגרסאות ישנות, במקום מסך לבן.
+- **פרוטוקול:** ההודעה `WALL` מכילה עכשיו גם את שמות המסכים אחרי התאים, ושולחת אותם אל המקלט. מקלט ישן מתעלם מהם ומציג "Screen".
+- קבצים ששונו: `Wall.kt`, `WallEditorView.kt`, `CastService.kt`, `MainActivity.kt`, `LocalViewer.kt`, `ReceiverActivity.kt`, `Discovery.kt`, `AndroidManifest.xml`, `res/values/themes.xml` (חדש), `res/values-v31/themes.xml` (חדש), `res/drawable-nodpi/splash_icon.png` (חדש), `res/drawable/ic_launcher_background.xml`, `res/drawable/dualcasticon.png`, `res/mipmap-*`, `README.md`, `docs/privacy-policy.html`, `docs/terms-of-use.html`. ב-`app/build.gradle.kts` יש לעדכן ידנית את הגרסה ל-1.3.2 ואת `versionCode`.
 
 ### Changelog – v1.2.5 (בהירות וצבע אחידים בין המסכים)
 - **כפתור חדש במסך הראשי: "Brightness & color"** (מתחת ל-Sound ו-Auto-join). הוא פותח חלון עם מחוונים, ושינויים בו נכנסים לתוקף מיד גם בזמן שידור.
@@ -217,7 +233,9 @@ DualCast turns several phones and tablets on the same local network into one big
 1. Open DualCast on every device, on the same network. The devices find each other.
 2. On the casting phone choose Mirror or Split, arrange the screens in the control panel, pick the devices and tap Cast.
 3. To make every screen look the same, tap **Brightness & color**: one brightness for all, and brightness, contrast, colour and warmth for each screen.
-4. On the casting phone, when it is part of the wall, a floating bar appears: **1/3 · Peek** to look at the app underneath, **Fit/Fill**, rotate ↻, resolution, **Rot** (rotation lock of the casting phone only) and **Sync**. The header has a home button that opens DualCast and a red ✕ that stops casting.
+4. On the casting phone, when it is part of the wall, a floating bar appears: **1/3 · Peek** to look at the app underneath, **Fit/Fill**, rotate ↻, resolution, **Rot** (rotation lock of the casting phone only), **Sync** and **Change places**. The header has a home button that opens DualCast and a red ✕ that stops casting (after a confirmation).
+5. **Change places** opens a window with every screen (the casting phone too). Tap a screen and then its new place, or another screen to swap them, and you can also turn it. In the control panel drag a phone up, to the middle or down inside its row, to line it up with the device beside it.
+6. A short tap on the picture on the casting phone switches to peeking at the app, and 3 seconds without any touch bring the picture back.
 
 ### Requirements
 - Android 8.0 or newer (minSdk 26). Sharing a single app, and a split picture that includes the casting phone itself, need Android 14+ on the casting phone. On Android 13 and older it only casts.
@@ -229,6 +247,20 @@ DualCast turns several phones and tablets on the same local network into one big
 - [Terms of Use](docs/terms-of-use.html)
 
 The pages are in the `docs` folder, in English and Hebrew. For the links at the bottom of the main screen to work, publish them (for example with GitHub Pages) and update `PRIVACY_URL` and `TERMS_URL` in `MainActivity.kt`. Replace `YOUR-EMAIL@example.com` with a real address in both pages.
+
+### Changelog – v1.3.2 (change places and rotation while casting, height in a row, smarter peek, icon and splash screen, device name)
+- **New button in the sender's floating bar: Change places.** It opens a window with every screen of the cast, the casting phone included. Each screen is drawn as a little phone with a number, a name and an arrow that shows which way is up. Tap a screen and then a free place to move it, or another screen to swap them, and **Turn** rotates it a quarter turn. The change applies to the live cast at once, and the control panel follows.
+- **Height inside the row:** in the control-panel editor drag a phone and let go at the top, middle or bottom of its row, to stick it to the top or bottom edge of the device beside it. The choice is kept per device, goes into the real wall geometry, and Auto resets it.
+- **Smarter peek (Peek / Show):** a short tap on the picture on the casting phone switches to peeking at the app, and every touch while peeking restarts a 3-second wait. With no touch for 3 seconds the picture comes back. This is detected by a 1-pixel transparent window that only learns that a touch happened, not where or what. The Peek / Show button in the bar still switches at once.
+- **The ✕ in the floating bar asks first:** "Stop casting?" with Keep casting / Stop.
+- **Receivers:** the rotate ↻ button was removed from the floating bar of the devices that do not cast (two-finger pinch rotation stays).
+- **Device name instead of IP:** the IP address is no longer shown. The main screen shows the name you gave the device in Android settings (for example "Danny's phone"), or the model if it has none. This name is also sent to the other devices and shown in the "Where is this screen?" window and in Change places.
+- **Status:** with no local network (Wi-Fi, hotspot or Ethernet) it shows **Not ready** with a red dot and no Wi-Fi. Mobile data does not count as a network.
+- **Fix:** a device that was left out before casting can join later. It joins automatically when it closes DualCast and opens it again (or returns to the network), and you can always tap Join on its card on the main screen.
+- **New icon:** an adaptive icon (dark blue background and the logo without a frame), icons for older Android versions, and the logo in the app header without black corners.
+- **Splash screen:** a dark background with the logo alone (Android 12+) and a dark window background on older versions, instead of a white screen.
+- **Protocol:** the `WALL` message now also carries the screen names after the cells, and sends them to the receiver. An old receiver ignores them and shows "Screen".
+- Files changed: `Wall.kt`, `WallEditorView.kt`, `CastService.kt`, `MainActivity.kt`, `LocalViewer.kt`, `ReceiverActivity.kt`, `Discovery.kt`, `AndroidManifest.xml`, `res/values/themes.xml` (new), `res/values-v31/themes.xml` (new), `res/drawable-nodpi/splash_icon.png` (new), `res/drawable/ic_launcher_background.xml`, `res/drawable/dualcasticon.png`, `res/mipmap-*`, `README.md`, `docs/privacy-policy.html`, `docs/terms-of-use.html`. In `app/build.gradle.kts` the version has to be updated by hand to 1.3.2, with a new `versionCode`.
 
 ### Changelog – v1.2.5 (the same brightness and colour on all screens)
 - **New button on the main screen: "Brightness & color"** (below Sound and Auto-join). It opens a window with sliders, and changes apply immediately, also while casting.

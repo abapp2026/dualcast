@@ -7,6 +7,7 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
@@ -134,12 +135,102 @@ class WallGeo(val wallW: Float, val wallH: Float, val x: Float, val y: Float, va
 object Wall {
 
     /** A screen in the grid: its cell and its size in the wall (after its own rotation), millimetres. */
-    class Cell(val col: Int, val row: Int, val w: Float, val h: Float)
+    class Cell(val col: Int, val row: Int, val w: Float, val h: Float, val va: Int = 0) // va: -1 stuck to the top of its row, 0 centred, 1 stuck to the bottom
 
     /** The grid of cells: every column is as wide as its widest screen, every row as tall as its tallest. */
     class Grid(val colX: FloatArray, val colW: FloatArray, val rowY: FloatArray, val rowH: FloatArray) {
         val width: Float get() = colX[colX.size - 1] + colW[colW.size - 1]
         val height: Float get() = rowY[rowY.size - 1] + rowH[rowH.size - 1]
+    }
+
+    /** A rectangle in the wall, millimetres. */
+    class MmRect(val x: Float, val y: Float, val w: Float, val h: Float)
+
+    /**
+     * The screens ATTACHED to each other, the way they lie on the table. [rects] has one rectangle per input cell
+     * (same order); [slots] the empty cells (key = row * cols + col) as a typical-size slot; [width] / [height] is the
+     * whole area including the empty slots (what the editor draws); [boxX].. is the box around the SCREENS only
+     * (the picture is laid over that box).
+     */
+    class Packed(
+        val rects: List<MmRect>, val slots: Map<Int, MmRect>,
+        val width: Float, val height: Float,
+        val boxX: Float, val boxY: Float, val boxW: Float, val boxH: Float
+    )
+
+    /**
+     * Every row is packed flush, left to right, with NO gap between screens: a tablet in the next row no longer pushes the
+     * phones above it apart (the old "every column is as wide as its widest screen" grid did). An empty cell counts as one
+     * typical screen (the median width), so a cell left empty on one side shifts the row to the other side, and a gap in
+     * the middle stays a gap. Rows are centred on one line and stacked flush; screens are centred inside their row
+     * unless a screen is stuck to the top or the bottom of it (Cell.va), so it lines up with the screen next to it.
+     */
+    fun pack(cols: Int, rows: Int, cells: List<Cell>): Packed {
+        val nc = cols.coerceAtLeast(1)
+        val nr = rows.coerceAtLeast(1)
+        val ws = cells.map { it.w }.filter { it > 0f }.sorted()
+        val hs = cells.map { it.h }.filter { it > 0f }.sorted()
+        val medW = if (ws.isEmpty()) 70f else ws[(ws.size - 1) / 2]
+        val medH = if (hs.isEmpty()) 150f else hs[(hs.size - 1) / 2]
+        val rowOf = IntArray(cells.size) { cells[it].row.coerceIn(0, nr - 1) }
+        val colOf = IntArray(cells.size) { cells[it].col.coerceIn(0, nc - 1) }
+        val rowH = FloatArray(nr)
+        for (r in 0 until nr) {
+            var m = 0f
+            for (i in cells.indices) if (rowOf[i] == r) m = max(m, cells[i].h)
+            rowH[r] = if (m > 0f) m else medH
+        }
+        // one entry per cell of the row: the screen(s) in it, or an empty slot (dev = -1)
+        class Ent(val dev: Int, val col: Int, val w: Float)
+        val ents = Array(nr) { ArrayList<Ent>() }
+        val total = FloatArray(nr)
+        for (r in 0 until nr) {
+            for (c in 0 until nc) {
+                var any = false
+                for (i in cells.indices) if (rowOf[i] == r && colOf[i] == c) {
+                    ents[r].add(Ent(i, c, cells[i].w))
+                    any = true
+                }
+                if (!any) ents[r].add(Ent(-1, c, medW))
+            }
+            total[r] = ents[r].sumOf { it.w.toDouble() }.toFloat()
+        }
+        val width = total.maxOrNull() ?: medW
+        val rects = arrayOfNulls<MmRect>(cells.size)
+        val slots = HashMap<Int, MmRect>()
+        var y = 0f
+        for (r in 0 until nr) {
+            var x = (width - total[r]) / 2f
+            for (e in ents[r]) {
+                if (e.dev >= 0) {
+                    val h = cells[e.dev].h
+                    val dy = when (cells[e.dev].va) { -1 -> 0f; 1 -> rowH[r] - h; else -> (rowH[r] - h) / 2f }
+                    rects[e.dev] = MmRect(x, y + dy, e.w, h)
+                } else {
+                    slots[r * nc + e.col] = MmRect(x, y, e.w, rowH[r])
+                }
+                x += e.w
+            }
+            y += rowH[r]
+        }
+        val list = rects.map { it!! }
+        var minX = Float.MAX_VALUE
+        var minY = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        var maxY = -Float.MAX_VALUE
+        for (q in list) {
+            minX = min(minX, q.x)
+            minY = min(minY, q.y)
+            maxX = max(maxX, q.x + q.w)
+            maxY = max(maxY, q.y + q.h)
+        }
+        if (list.isEmpty()) {
+            minX = 0f
+            minY = 0f
+            maxX = width
+            maxY = y
+        }
+        return Packed(list, slots, width, y, minX, minY, maxX - minX, maxY - minY)
     }
 
     fun grid(cols: Int, rows: Int, cells: List<Cell>): Grid {
@@ -169,11 +260,12 @@ object Wall {
 
     /**
      * The sender knows the real size of every screen: where does each one sit in the wall?
-     * A screen smaller than its cell is centred in it. Empty map = not enough information (every screen is
+     * The screens are attached to each other (see [pack]). Empty map = not enough information (every screen is
      * then assumed to be as big as the others).
      */
     fun layoutGeo(
-        members: List<String>, places: Map<String, Placement>, sizes: Map<String, ScreenSize>
+        members: List<String>, places: Map<String, Placement>, sizes: Map<String, ScreenSize>,
+        aligns: Map<String, Int> = emptyMap() // host -> -1 top / 0 centre / 1 bottom of its row
     ): Map<String, WallGeo> {
         if (members.size < 2) return emptyMap()
         val known = members.mapNotNull { sizes[it] }
@@ -187,16 +279,12 @@ object Wall {
             E(m, p, if (sideways) s.hMm else s.wMm, if (sideways) s.wMm else s.hMm)
         }
         if (list.isEmpty()) return emptyMap()
-        val g = grid(list[0].p.cols, list[0].p.rows, list.map { Cell(it.p.col, it.p.row, it.w, it.h) })
+        val pk = pack(list[0].p.cols, list[0].p.rows, list.map { Cell(it.p.col, it.p.row, it.w, it.h, aligns[it.m] ?: 0) })
         val out = HashMap<String, WallGeo>()
-        for (e in list) {
-            val c = e.p.col.coerceIn(0, g.colW.size - 1)
-            val r = e.p.row.coerceIn(0, g.rowH.size - 1)
-            out[e.m] = WallGeo(
-                g.width, g.height,
-                g.colX[c] + (g.colW[c] - e.w) / 2f, g.rowY[r] + (g.rowH[r] - e.h) / 2f,
-                e.w, e.h
-            )
+        for ((i, e) in list.withIndex()) {
+            val q = pk.rects[i]
+            // the wall is the box around the screens themselves; the screens touch each other inside it
+            out[e.m] = WallGeo(pk.boxW, pk.boxH, q.x - pk.boxX, q.y - pk.boxY, e.w, e.h)
         }
         return out
     }

@@ -7,6 +7,7 @@ import android.net.nsd.NsdServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Display
 import java.net.Inet4Address
@@ -39,6 +40,18 @@ object Discovery {
         null
     }
 
+    /** The name the user gave this phone (Settings > About phone > Device name, e.g. "Danny's phone"); the model if it has none. */
+    fun deviceName(context: Context): String {
+        val cr = context.contentResolver
+        fun read(secure: Boolean, key: String): String? = try {
+            if (secure) Settings.Secure.getString(cr, key) else Settings.Global.getString(cr, key)
+        } catch (_: Exception) {
+            null
+        }
+        return listOf(read(false, "device_name"), read(true, "bluetooth_name"))
+            .firstOrNull { !it.isNullOrBlank() }?.trim() ?: Build.MODEL
+    }
+
     /** Name shown to the user. */
     fun displayName(serviceName: String): String =
         serviceName.removePrefix(NAME_PREFIX).ifBlank { serviceName }
@@ -51,6 +64,21 @@ object Discovery {
             .mapNotNull { it.hostAddress }
     } catch (_: Exception) {
         emptyList()
+    }
+
+    /**
+     * True when this phone is on a local network the other phones can reach: Wi-Fi, its own hotspot, Wi-Fi Direct, Ethernet or
+     * USB tethering. Mobile data does not count (localIps() lists it too, so it cannot tell).
+     */
+    fun hasLocalNetwork(): Boolean = try {
+        NetworkInterface.getNetworkInterfaces().toList().any { ni ->
+            val n = ni.name.lowercase()
+            val lan = n.startsWith("wlan") || n.startsWith("swlan") || n.startsWith("ap") || n.startsWith("p2p") ||
+                    n.startsWith("eth") || n.startsWith("rndis") || n.startsWith("ncm") || n.startsWith("usb")
+            lan && ni.isUp && ni.inetAddresses.toList().any { it is Inet4Address && !it.isLoopbackAddress && !it.isLinkLocalAddress }
+        }
+    } catch (_: Exception) {
+        false
     }
 
     // ---- Advertise this phone ----------------------------------------------------------------
@@ -68,7 +96,7 @@ object Discovery {
         return try {
             val nsd = context.applicationContext.getSystemService(Context.NSD_SERVICE) as NsdManager
             val info = NsdServiceInfo()
-            info.serviceName = NAME_PREFIX + Build.MODEL
+            info.serviceName = NAME_PREFIX + deviceName(context).take(30) // a network service name must stay short
             info.serviceType = SERVICE_TYPE
             info.port = portNumber
             displayReport(context)?.let { info.setAttribute("sz", "${it.w},${it.h},${it.xdpi},${it.ydpi}") }

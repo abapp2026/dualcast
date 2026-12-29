@@ -44,7 +44,7 @@ import kotlin.math.max
 /**
  * Viewer: opens by itself when another phone starts casting to this one.
  *
- * Tap = show the controls (Fit / Fill, rotate the picture, close). These apply to ALL screens.
+ * Tap = show the controls (Fit / Fill, close). These apply to ALL screens.
  * Pinch = resize the picture on all screens, drag = move it, double-tap = reset.
  * The viewer NEVER rotates while casting: it stays in the orientation it opened in (the sender cannot
  * free it either), and the picture is turned only with the rotate button (or the per-screen rotation
@@ -58,7 +58,6 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
     private lateinit var texture: TextureView
     private lateinit var bar: LinearLayout
     private lateinit var fitButton: TextView
-    private lateinit var turnButton: TextView
     private lateinit var badge: TextView
     private lateinit var holdView: LinearLayout // "sender left the app" over the black picture
     private lateinit var holdTitle: TextView
@@ -169,7 +168,7 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER
         ))
 
-        // Floating control bar: label | Fit/Fill | rotate the picture | close
+        // Floating control bar: label | Fit/Fill | close
         bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -181,8 +180,6 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
         bar.addView(partLabel)
         fitButton = chip("Fit") { changeLook(look.copy(fill = !look.fill)); showBar() }
         bar.addView(fitButton, chipParams(12))
-        turnButton = chip("\u21BB 0\u00B0") { changeLook(look.copy(rot = (look.rot + 90) % 360)); showBar() }
-        bar.addView(turnButton, chipParams(8))
         val close = label("\u2715", 15f, C_TEXT, true).apply {
             gravity = Gravity.CENTER
             background = oval(C_RED)
@@ -339,7 +336,6 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
 
     private fun updateChips() {
         fitButton.text = if (look.fill) "Fill" else "Fit"
-        turnButton.text = "\u21BB ${look.rot}\u00B0"
     }
 
     // ---- TextureView callbacks -------------------------------------------------------------
@@ -499,7 +495,7 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
 
     // ---- "Where is this screen?" (shown when this phone joins a cast that is already running) ----
 
-    private class WallCell(val col: Int, val row: Int, val you: Boolean)
+    private class WallCell(val col: Int, val row: Int, val you: Boolean, var name: String = "")
 
     private var picker: FrameLayout? = null
 
@@ -513,6 +509,15 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
         if (n < 0 || n > 16 || payload.size < 16 + n * 12) return
         val cells = ArrayList<WallCell>()
         repeat(n) { cells.add(WallCell(bb.getInt(), bb.getInt(), bb.getInt() == 1)) }
+        // the name of every screen follows the cells (an older sender does not send it)
+        for (cell in cells) {
+            if (bb.remaining() < 2) break
+            val len = bb.getShort().toInt()
+            if (len < 0 || len > bb.remaining()) break
+            val nb = ByteArray(len)
+            bb.get(nb)
+            cell.name = String(nb, Charsets.UTF_8)
+        }
         ui.post {
             if (pick == 1 || (pick == 2 && picker != null)) showPicker(cols, rows, cells)
         }
@@ -556,12 +561,14 @@ class ReceiverActivity : Activity(), TextureView.SurfaceTextureListener {
                 val cell = cells.firstOrNull { it.col == c && it.row == r }
                 val text = when {
                     cell == null -> "+"
-                    cell.you -> "You"
-                    else -> "Screen"
+                    cell.you -> if (cell.name.isBlank()) "You" else "You\n${cell.name}"
+                    else -> cell.name.ifBlank { "Screen" }
                 }
                 val tv = label(text, 11f, if (cell == null) C_MUTED else C_TEXT, true).apply {
                     gravity = Gravity.CENTER
-                    maxLines = 1
+                    maxLines = 3
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    setPadding(dp(3), 0, dp(3), 0)
                     background = when {
                         cell == null -> rounded(C_CHIP, 12)
                         cell.you -> gradient(C_ACCENT, C_ACCENT2, 12)

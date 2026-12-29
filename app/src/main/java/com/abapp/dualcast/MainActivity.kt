@@ -58,6 +58,7 @@ class MainActivity : Activity() {
         private const val KEY_SPLIT = "split"
         private const val KEY_AUTOJOIN = "autojoin"
         private const val KEY_WALL = "wall_layout"
+        private const val KEY_VALIGN = "wall_valign"
         private const val KEY_COLS = "wall_cols"
         private const val KEY_ROWS = "wall_rows"
         private const val KEY_FILL = "view_fill"
@@ -103,6 +104,7 @@ class MainActivity : Activity() {
     private var audioOn = false
     private var gridCols = 2
     private var gridRows = 1
+    private val valign = HashMap<String, Int>() // host -> height in its row: -1 top, 0 centre, 1 bottom (next to the phone beside it)
     private val placement = LinkedHashMap<String, IntArray>() // host -> col, row, rot (also of phones not here right now)
     private var picFill = false
     private var picRot = 0
@@ -286,7 +288,11 @@ class MainActivity : Activity() {
                 }
             }
             onChange = {
-                for (item in items) placement[item.host] = intArrayOf(item.col, item.row, item.rot)
+                for (item in items) {
+                    placement[item.host] = intArrayOf(item.col, item.row, item.rot)
+                    if (item.va == 0) valign.remove(item.host) else valign[item.host] = item.va // dragged up / down inside its row
+                }
+                CastService.vAlign = HashMap(valign)
                 changed()
             }
         }
@@ -343,6 +349,8 @@ class MainActivity : Activity() {
         val rowsStep = stepper(IconView.Kind.ROWS, { gridRows }, { gridRows = it }) { rowsValue = it }
         val autoChip = chip("Auto") {
             placement.clear()
+            valign.clear()
+            CastService.vAlign = emptyMap()
             editor.selectedHost = null
             markPanel()
             changed()
@@ -668,6 +676,7 @@ class MainActivity : Activity() {
         val list = ArrayList<Pair<Discovery.Device, Boolean>>()
         for (d in auto) list.add(Pair(d, false))
         devices = list
+        CastService.names = list.associate { it.first.host to it.first.name }
         for (p in list) if (known.add(p.first.host)) selected.add(p.first.host) // new phones start ticked
         // the colour correction of every screen (kept by the phone's name) is what the sender sends to it
         CastService.tunes[Protocol.LOCAL] = TuneStore.load(prefs, TUNE_LOCAL)
@@ -676,7 +685,7 @@ class MainActivity : Activity() {
 
         devicesBox.removeAllViews()
         if (localAvailable()) {
-            devicesBox.addView(deviceChip(Discovery.Device(Build.MODEL, Protocol.LOCAL, 0), false))
+            devicesBox.addView(deviceChip(Discovery.Device(Discovery.deviceName(this), Protocol.LOCAL, 0), false))
         } else if (splitOn) {
             // Android 13 and older cannot show its own part (the capture would include it): send-only
             val note = LinearLayout(this).apply {
@@ -827,7 +836,7 @@ class MainActivity : Activity() {
         // 2. each screen on its own
         box.addView(label("Tune each screen", 13f, K_TEXT, true).apply { setPadding(0, dp(18), 0, dp(8)) })
         val devs = ArrayList<Discovery.Device>()
-        if (localAvailable()) devs.add(Discovery.Device(Build.MODEL, Protocol.LOCAL, 0))
+        if (localAvailable()) devs.add(Discovery.Device(Discovery.deviceName(this), Protocol.LOCAL, 0))
         for (p in devices) devs.add(p.first)
         if (devs.isEmpty()) {
             box.addView(label("Open DualCast on the other phones, then tune them here.", 12f, K_MUTED))
@@ -953,8 +962,8 @@ class MainActivity : Activity() {
     }
 
     private fun nameOf(host: String): String = when (host) {
-        Protocol.LOCAL -> Build.MODEL
-        else -> devices.firstOrNull { it.first.host == host }?.first?.name ?: host
+        Protocol.LOCAL -> Discovery.deviceName(this)
+        else -> devices.firstOrNull { it.first.host == host }?.first?.name ?: "Phone"
     }
 
     /**
@@ -973,7 +982,7 @@ class MainActivity : Activity() {
         editor.items = orderedMembers().mapNotNull { host ->
             val p = placement[host] ?: return@mapNotNull null
             val rep = reportOf(host)
-            WallEditorView.Item(host, nameOf(host), p[0], p[1], p[2], rep?.sizeOrNull, rep?.label ?: "")
+            WallEditorView.Item(host, nameOf(host), p[0], p[1], p[2], rep?.sizeOrNull, rep?.label ?: "", valign[host] ?: 0)
         }
         editor.refresh()
         updateChipTexts()
@@ -997,6 +1006,13 @@ class MainActivity : Activity() {
         picFill = prefs.getBoolean(KEY_FILL, false)
         picRot = normRot(prefs.getInt(KEY_WROT, 0))
         resolution = prefs.getInt(KEY_RES, 720).let { if (it == 480 || it == 1080) it else 720 }
+        valign.clear()
+        for (part in (prefs.getString(KEY_VALIGN, "") ?: "").split(';')) {
+            val f = part.split('|')
+            val v = if (f.size == 2) f[1].toIntOrNull() else null
+            if (v != null && v != 0) valign[f[0]] = v.coerceIn(-1, 1)
+        }
+        CastService.vAlign = HashMap(valign)
         val s = prefs.getString(KEY_WALL, "") ?: ""
         for (part in s.split(';')) {
             val f = part.split('|')
@@ -1017,7 +1033,14 @@ class MainActivity : Activity() {
             if (sb.isNotEmpty()) sb.append(';')
             sb.append(h).append('|').append(p[0]).append('|').append(p[1]).append('|').append(p[2])
         }
+        val va = StringBuilder()
+        for ((h, v) in valign) {
+            if (v == 0) continue
+            if (va.isNotEmpty()) va.append(';')
+            va.append(h).append('|').append(v)
+        }
         prefs.edit()
+            .putString(KEY_VALIGN, va.toString())
             .putString(KEY_WALL, sb.toString())
             .putInt(KEY_COLS, gridCols)
             .putInt(KEY_ROWS, gridRows)
@@ -1136,12 +1159,16 @@ class MainActivity : Activity() {
 
     private fun refresh() {
         val running = CastService.running
-        val ip = Discovery.localIps().firstOrNull() ?: "no Wi-Fi"
-        ipLabel.text = "\u00B7 $ip"
+        val online = Discovery.hasLocalNetwork()
+        // the name of this phone (the one the other phones see in their list); "no Wi-Fi" when it is not on a network
+        ipLabel.text = "\u00B7 " + if (!online) "no Wi-Fi" else Discovery.deviceName(this)
 
         if (running) {
             statusDot.background = oval(K_ACCENT)
             statusLabel.text = "Live \u00B7 ${CastService.devices}"
+        } else if (!online) {
+            statusDot.background = oval(K_DANGER) // nothing to cast over: red, not ready
+            statusLabel.text = "Not ready"
         } else {
             statusDot.background = oval(if (Listener.isListening) K_OK else K_MUTED)
             statusLabel.text = "Ready"

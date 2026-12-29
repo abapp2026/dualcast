@@ -93,6 +93,8 @@ class CastService : Service() {
         /** Screen correction for every screen, by host (Protocol.LOCAL = this phone). Set by the control panel, sent live. */
         val tunes = java.util.concurrent.ConcurrentHashMap<String, Tune>()
         @Volatile var screenBright = 100 // the same brightness (%) on every screen while casting (100 by default); -1 = each phone keeps its own
+        @Volatile var names: Map<String, String> = emptyMap() // host -> the name that phone gave itself (set by the control panel)
+        @Volatile var vAlign: Map<String, Int> = emptyMap() // host -> -1 / 0 / 1: stuck to the top / centred / stuck to the bottom of its row (set by the control panel)
         @Volatile var tuneVersion = 0   // +1 for every change: the cast loop sends the new values within a moment
         @Volatile var syncMs = 150 // every screen shows a frame this long after the sender made it (0 = off): the screens stay in step
 
@@ -216,7 +218,9 @@ class CastService : Service() {
     private var lastRateStep = 0L
     private var finder: Discovery.Finder? = null     // runs inside the service: finds phones that open the app during the cast
     private var lastFound: List<Discovery.Device> = emptyList()
-    private val excluded = HashSet<String>()         // seen at the start but not ticked
+    private val excluded = HashSet<String>()         // seen at the start but not ticked: not pulled in while it just sits there
+    private val excludedSeen = HashSet<String>()     // ... of those, the ones the finder has listed since the start
+    private var castStartedAt = 0L
     private val left = HashMap<String, Long>()       // when a screen left (closed its viewer): no instant auto-rejoin
     private val tried = HashSet<String>()            // auto-join already attempted (cleared when the phone disappears)
     private val joining = HashSet<String>()          // hosts that are connecting right now (main thread only)
@@ -295,7 +299,8 @@ class CastService : Service() {
 
         rateScale = 1f; lastLag = 0L; lastRateStep = 0L
         acquireWifiLocks()
-        excluded.clear(); tried.clear(); joining.clear(); left.clear()
+        excluded.clear(); excludedSeen.clear(); tried.clear(); joining.clear(); left.clear()
+        castStartedAt = SystemClock.elapsedRealtime()
         excluded.addAll(intent.getStringArrayExtra(EXTRA_EXCLUDE)?.toList().orEmpty())
         liveWall = emptyMap()
         wallVersion = 0
@@ -732,11 +737,54 @@ class CastService : Service() {
     private fun sendWall(c: Conn, pick: Int) {
         val cur = placeOf
         val list = cur.entries.sortedBy { it.value.index }
-        val bb = ByteBuffer.allocate(16 + list.size * 12)
+        // after the cells: the name of every screen (2-byte length + UTF-8), so a phone can show who is who. Older phones ignore it.
+        val nameBytes = list.map { (h, p) -> nameOfHost(h, p.index).toByteArray(Charsets.UTF_8).let { if (it.size > 60) it.copyOf(60) else it } }
+        val bb = ByteBuffer.allocate(16 + list.size * 12 + nameBytes.sumOf { 2 + it.size })
         val any = list.firstOrNull()?.value
         bb.putInt(pick).putInt(any?.cols ?: 1).putInt(any?.rows ?: 1).putInt(list.size)
         for ((h, p) in list) bb.putInt(p.col).putInt(p.row).putInt(if (h == c.host) 1 else 0)
+        for (nb in nameBytes) bb.putShort(nb.size.toShort()).put(nb)
         c.enqueue(Packet(Protocol.WALL, 0, bb.array()))
+    }
+
+    /** The name of a screen of the wall: what that phone calls itself, "Screen N" when it has not told. */
+    private fun nameOfHost(h: String, index: Int): String = when {
+        h == Protocol.LOCAL -> Discovery.deviceName(this)
+        else -> names[h] ?: lastFound.firstOrNull { it.host == h }?.name ?: "Screen ${index + 1}"
+    }
+
+    /** The sender turned one screen a quarter clockwise (the same as the turn arrow of the control panel). */
+    private fun onRotateRequest(member: String) {
+        if (!running || stopping || !splitMode) return
+        val cur = placeOf
+        val mine = cur[member] ?: return
+        val order = cur.keys.sortedBy { cur[it]?.index ?: 0 }
+        val lay = IntArray(order.size * 3)
+        for ((i, h) in order.withIndex()) {
+            val p = cur[h] ?: continue
+            lay[i * 3] = p.col
+            lay[i * 3 + 1] = p.row
+            lay[i * 3 + 2] = if (h == member) normRot(p.rot - 90) else p.rot
+        }
+        val places = buildPlaces(order, splitMode, intArrayOf(mine.cols, mine.rows), lay)
+        placeOf = places
+        for (c in conns) places[c.host]?.let { c.place = it }
+        recomputeGeo()
+        if (videoW > 0) broadcastInfo(videoW, videoH)
+        liveWall = places
+        wallVersion++
+    }
+
+    /** The wall as it is now, for the "change places" window of this (sending) phone. Null when nothing is split. */
+    private fun pickWall(): PickWall? {
+        val cur = placeOf
+        if (!running || stopping || !splitMode || cur.isEmpty()) return null
+        val any = cur.values.first()
+        val cells = cur.entries.sortedBy { it.value.index }.map { (h, p) ->
+            val name = nameOfHost(h, p.index)
+            PickCell(h, p.index + 1, name, p.col, p.row, p.rot)
+        }
+        return PickWall(any.cols, any.rows, cells)
     }
 
     /** A screen asked for another cell of the wall: put it there; whoever sits there takes its old cell. */
@@ -788,7 +836,16 @@ class CastService : Service() {
         if (!running || stopping || !autoJoin || videoW <= 0) return
         val list = lastFound
         val own = Discovery.localIps().toSet()
-        tried.retainAll(list.map { it.host }.toSet()) // a phone that went away and came back may try again
+        val visible = list.map { it.host }.toSet()
+        tried.retainAll(visible) // a phone that went away and came back may try again
+        // A phone that was left out at the start is only skipped while it stays as it was. Once it closes DualCast and opens it
+        // again (or leaves the network and returns) it wants in, so it can join like any other phone.
+        val iter = excluded.iterator()
+        while (iter.hasNext()) {
+            val h = iter.next()
+            if (h in visible) excludedSeen.add(h)
+            else if (h in excludedSeen || SystemClock.elapsedRealtime() - castStartedAt > 15_000) iter.remove()
+        }
         for (d in list) {
             val h = d.host
             if (h in own || h in excluded || h in tried || h in joining || conns.any { it.host == h }) continue
@@ -860,7 +917,7 @@ class CastService : Service() {
         if (!splitMode) return false
         val places = placeOf
         val members = places.keys.sortedBy { places[it]?.index ?: 0 }
-        val g = Wall.layoutGeo(members, places, screenSizes)
+        val g = Wall.layoutGeo(members, places, screenSizes, vAlign)
         val old = geoOf
         val same = g.size == old.size && g.all { (k, v) -> old[k]?.near(v) == true }
         if (same) return false
@@ -1030,7 +1087,10 @@ class CastService : Service() {
                     onLook = { v -> setLook(v) },
                     onResolution = { cycleResolution() },
                     onToggleRot = { setRotationLocked(!rotLocked) },
-                    onScreen = { r -> onScreenReport(Protocol.LOCAL, r) }
+                    onScreen = { r -> onScreenReport(Protocol.LOCAL, r) },
+                    onPickWall = { pickWall() },
+                    onRotate = { h -> main.post { onRotateRequest(h) } },
+                    onPlace = { h, c, r -> main.post { onPlaceRequest(h, c, r) } } // same as a screen asking for a cell, for any screen
                 ).also { it.start() }
             }
             videoW = curW
